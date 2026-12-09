@@ -61,3 +61,51 @@ console.log(
 );
 
 console.log("\nAll Bloom Filter tests passed!");
+
+
+const HashSet = require("../algorithms/hashSet");
+
+const hashSet = new HashSet();
+
+console.log("\n===== PAYGUARD HASH SET TEST =====");
+
+// Test empty Hash Set
+assert.strictEqual(
+    hashSet.contains("TXN000001"),
+    false
+);
+
+console.log("Empty Hash Set test passed");
+
+// Insert transactions
+hashSet.add("TXN000001");
+hashSet.add("TXN000002");
+hashSet.add("TXN000003");
+
+// Check existing transaction
+assert.strictEqual(
+    hashSet.contains("TXN000001"),
+    true
+);
+
+console.log("Existing transaction test passed");
+
+// Check new transaction
+assert.strictEqual(
+    hashSet.contains("TXN999999"),
+    false
+);
+
+console.log("New transaction test passed");
+
+// Insert duplicate
+hashSet.add("TXN000001");
+
+assert.strictEqual(hashSet.getSize(), 3);
+
+console.log("Duplicate insertion test passed");
+
+console.log("Total unique transactions:", hashSet.getSize());
+
+console.log("\nAll Hash Set tests passed!");
+
