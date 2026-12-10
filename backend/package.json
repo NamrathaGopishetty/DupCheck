@@ -4,8 +4,9 @@
   "description": "",
   "main": "index.js",
   "scripts": {
-    "test": "echo \"Error: no test specified\" && exit 1"
-  },
+    "generate": "node scripts/generateDataset.js",
+    "test": "node tests/testAlgorithms.js"
+  } ,
   "keywords": [],
   "author": "",
   "license": "ISC",
