@@ -6,8 +6,14 @@ const { performance } = require("node:perf_hooks");
 const fs = require("fs");
 const path = require("path");
 
-const TARGET_FPR = 0.01;
-const TEST_COUNT = 1000;
+const TARGET_FPRS = [
+    0.1,
+    0.05,
+    0.01,
+    0.001,
+    0.0001
+];
+const TEST_COUNT = 100000;
 const TRIALS = 5;
 
 const DATASET_SIZES = [
@@ -225,7 +231,7 @@ function summarize(trials) {
 }
 
 // Run benchmarks for one dataset size
-function runBenchmark(datasetSize) {
+function runBenchmark(datasetSize, targetFPR) {
 
     const transactions =
         generateTransactions(1, datasetSize);
@@ -242,7 +248,7 @@ function runBenchmark(datasetSize) {
     // Warm-up both algorithms
     benchmarkAlgorithm(
         "Bloom Filter",
-        () => new BloomFilter(datasetSize, TARGET_FPR),
+        () => new BloomFilter(datasetSize, targetFPR),
         transactions,
         testTransactions
     );
@@ -261,7 +267,7 @@ function runBenchmark(datasetSize) {
             "Bloom Filter",
             () => new BloomFilter(
                 datasetSize,
-                TARGET_FPR
+                targetFPR
             ),
             transactions,
             testTransactions
@@ -360,7 +366,7 @@ function runBenchmark(datasetSize) {
 
     console.log(
         "Target false-positive rate:",
-        TARGET_FPR * 100 + "%"
+        targetFPR * 100 + "%"
     );
 
     console.log(
@@ -395,7 +401,7 @@ function runBenchmark(datasetSize) {
 
         datasetSize,
 
-        targetFalsePositiveRate: TARGET_FPR * 100,
+        targetFalsePositiveRate: targetFPR * 100,
 
         bloomFilter: bloomResult,
 
@@ -432,7 +438,12 @@ function main() {
 
     for (const size of DATASET_SIZES) {
 
-        results.push(runBenchmark(size));
+        for (const targetFPR of TARGET_FPRS) {
+
+            results.push(
+                runBenchmark(size, targetFPR)
+            );
+        }
     }
 
     const report = {

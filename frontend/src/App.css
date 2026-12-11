@@ -222,29 +222,6 @@ button {
   height: 6px;
 }
 
-.icon-btn {
-  display: grid;
-  place-items: center;
-  width: 35px;
-  height: 35px;
-  color: #a4adc1;
-  background: #1a2030;
-  border: 1px solid #2b3347;
-  border-radius: 9px;
-}
-
-.avatar {
-  display: grid;
-  place-items: center;
-  width: 34px;
-  height: 34px;
-  border-radius: 50%;
-  color: #dedaff;
-  background: #393263;
-  font-size: 11px;
-  font-weight: 700;
-}
-
 .page-content {
   width: 100%;
   max-width: 1600px;
@@ -911,4 +888,26 @@ tbody tr:hover {
     align-items: flex-start;
     flex-direction: column;
   }
+}
+
+/* Append to frontend/src/App.css */
+.filter-config-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 24px; margin: 24px 0; }
+.config-field { display: flex; flex-direction: column; gap: 10px; }
+.config-field label { font-size: 14px; color: #a4aabb; font-weight: 500; }
+.config-select { width: 100%; padding: 14px 16px; background: #101522; color: #f3f4f8; border: 1px solid #30364a; border-radius: 10px; font-size: 15px; color-scheme: dark; cursor: pointer; }
+.config-select:focus { border-color: #9485ff; }
+.config-select:disabled { opacity: .5; cursor: not-allowed; }
+.stats-grid.analytics-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .stats-grid.analytics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+@media (max-width: 700px) { .filter-config-grid { grid-template-columns: 1fr; } }
+@media (max-width: 600px) { .stats-grid.analytics-grid { grid-template-columns: 1fr; } }
+
+/* Blue metric icon */
+.blue {
+  color: #83baff;
+  background: #203550;
+}
+
+.stat-value {
+  overflow-wrap: anywhere;
 }
