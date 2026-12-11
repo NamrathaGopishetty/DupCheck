@@ -7,7 +7,7 @@ const testTransactions =
 
 async function runTests() {
 
-    const app = createApp();
+    const app = createApp(null);
 
     const server = app.listen(0);
 

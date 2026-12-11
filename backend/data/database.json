@@ -1,0 +1,70 @@
+{
+  "transactions": [
+    {
+      "transactionId": "TXN010177",
+      "amount": 450,
+      "status": "ACCEPTED",
+      "message": "Transaction accepted successfully",
+      "bloomFilter": {
+        "exists": true,
+        "result": "Possibly present"
+      },
+      "hashSet": {
+        "exists": false,
+        "result": "Definitely not present"
+      },
+      "isFalsePositive": true,
+      "timestamp": "2026-12-11T13:30:52.199Z"
+    },
+    {
+      "transactionId": "TXN010177",
+      "amount": 450,
+      "status": "DUPLICATE",
+      "message": "Transaction already processed",
+      "bloomFilter": {
+        "exists": true,
+        "result": "Possibly present"
+      },
+      "hashSet": {
+        "exists": true,
+        "result": "Definitely present"
+      },
+      "isFalsePositive": false,
+      "timestamp": "2026-12-11T13:31:05.685Z"
+    },
+    {
+      "transactionId": "TXN050032",
+      "amount": 450,
+      "status": "ACCEPTED",
+      "message": "Transaction accepted successfully",
+      "bloomFilter": {
+        "exists": false,
+        "result": "Definitely not present"
+      },
+      "hashSet": {
+        "exists": false,
+        "result": "Definitely not present"
+      },
+      "isFalsePositive": false,
+      "timestamp": "2026-12-11T13:32:10.472Z"
+    },
+    {
+      "transactionId": "TXN050032",
+      "amount": 450,
+      "status": "DUPLICATE",
+      "message": "Transaction already processed",
+      "bloomFilter": {
+        "exists": true,
+        "result": "Possibly present"
+      },
+      "hashSet": {
+        "exists": true,
+        "result": "Definitely present"
+      },
+      "isFalsePositive": false,
+      "timestamp": "2026-12-11T13:32:26.417Z"
+    }
+  ],
+  "expectedCapacity": 50000,
+  "falsePositiveRate": 0.01
+}

@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import {
-  Activity, BarChart3, Bell, CheckCircle2, Clock3, CreditCard,
+  Activity, BarChart3, CheckCircle2, Clock3, CreditCard,
   Database, LayoutDashboard, Menu, RefreshCw, Search, ShieldCheck,
   Zap, XCircle
 } from 'lucide-react'
@@ -67,6 +67,40 @@ function TransactionTable({ items, money }) {
 }
 
 function Dashboard({ stats, history, error, loadData, setPage, money }) {
+  const [benchmarkData, setBenchmarkData] = useState(null)
+
+  useEffect(() => {
+
+    async function fetchBenchmark() {
+
+      try {
+
+        const response = await fetch(`${API}/api/benchmark`)
+
+        const result = await response.json()
+
+        if (response.ok && result.success) {
+          setBenchmarkData(result.data)
+        }
+
+      } catch (error) {
+
+        console.error('Unable to load benchmark:', error)
+
+      }
+    }
+
+    fetchBenchmark()
+
+  }, [])
+
+  const benchmarkResult = benchmarkData?.results?.find(
+    item => Number(item.datasetSize) === stats?.expectedCapacity &&
+      Math.abs(Number(item.targetFalsePositiveRate) - stats?.targetFalsePositiveRate) < 0.000001
+  )
+
+  const memoryReduction =
+    benchmarkResult?.memoryReductionPercentage
   const chartData = [...history]
     .slice(0, 12)
     .reverse()
@@ -93,7 +127,7 @@ function Dashboard({ stats, history, error, loadData, setPage, money }) {
 
       <div className="stats-grid">
         <StatCard title="Total Requests" value={stats?.totalRequests}
-          subtitle="Requests processed this session" icon={Activity} color="purple" />
+          subtitle="Total recorded transaction requests" icon={Activity} color="purple" />
         <StatCard title="Accepted Transactions" value={stats?.acceptedTransactions}
           subtitle="Successfully accepted" icon={CheckCircle2} color="green" />
         <StatCard title="Duplicate Transactions" value={stats?.duplicateTransactions}
@@ -102,62 +136,157 @@ function Dashboard({ stats, history, error, loadData, setPage, money }) {
           subtitle="Bloom positives verified as new" icon={Zap} color="orange" />
       </div>
 
+
 <section className="panel table-panel">
+
   <div className="panel-heading">
+
     <div>
-      <p className="eyebrow">PERFORMANCE MONITORING</p>
-      <h3>False Positive Analytics</h3>
-      <p className="muted">
-        Monitor Bloom Filter accuracy and memory efficiency.
+
+      <p className="eyebrow">
+        PERFORMANCE MONITORING
       </p>
+
+      <h3>Algorithm & Storage Analytics</h3>
+
+      <p className="muted">
+        Monitor algorithm capacity, accuracy
+        and storage efficiency.
+      </p>
+
     </div>
-    <Zap size={22} />
+
+    <BarChart3 size={22} />
+
   </div>
 
-  <div className="stats-grid">
-    <StatCard
-      title="False Positives"
-      value={stats?.falsePositives ?? 0}
-      subtitle="Recorded during transaction processing"
-      icon={Zap}
-      color="orange"
-    />
+  <div className="stats-grid analytics-grid">
+
+    {/* Total unique transactions */}
 
     <StatCard
-      title="Target FPR"
-      value={stats ? `${stats.targetFalsePositiveRate}%` : '—'}
-      subtitle="Configured Bloom Filter rate"
-      icon={Activity}
-      color="purple"
-    />
-
-    <StatCard
-      title="Processed Requests"
-      value={stats?.totalRequests ?? 0}
-      subtitle="Total processing requests"
+      title="Total Unique Transactions"
+      value={
+        stats?.totalUniqueTransactions
+          ?.toLocaleString('en-IN') ?? '—'
+      }
+      subtitle="Initial and accepted transactions"
       icon={Database}
       color="green"
     />
+
+    {/* Bloom Filter capacity */}
+
+    <StatCard
+      title="Bloom Filter Capacity"
+      value={
+        stats?.capacityUsagePercentage != null
+          ? `${stats.capacityUsagePercentage.toFixed(2)}%`
+          : '—'
+      }
+      subtitle={
+        stats
+          ? `${stats.totalUniqueTransactions.toLocaleString('en-IN')} / ${stats.expectedCapacity.toLocaleString('en-IN')} entries`
+          : 'Configured filter capacity'
+      }
+      icon={Activity}
+      color={
+        stats?.capacityExceeded
+          ? 'orange'
+          : 'purple'
+      }
+    />
+
+    {/* Target false-positive rate */}
+
+    <StatCard
+      title="Target FPR"
+      value={
+        stats
+          ? `${stats.targetFalsePositiveRate}%`
+          : '—'
+      }
+      subtitle="Configured false-positive rate"
+      icon={Zap}
+      color="purple"
+    />
+
+    <StatCard title="Estimated Current FPR"
+      value={stats?.estimatedFalsePositiveRate != null ? `${stats.estimatedFalsePositiveRate.toPrecision(3)}%` : '—'}
+      subtitle="Theoretical probability at current load" icon={Activity} color="purple" />
+    <StatCard title="Hash Count" value={stats?.hashCount ?? '—'}
+      subtitle="Hash positions per transaction" icon={Zap} color="orange" />
+
+    {/* Bloom Filter memory */}
 
     <StatCard
       title="Filter Memory"
       value={
         stats
-          ? `${(stats.bloomFilterMemoryBytes / 1024).toFixed(2)} KB`
+          ? `${(stats.bloomFilterMemoryBytes / 1024).toFixed(2)} KiB`
           : '—'
       }
-      subtitle="Bloom Filter storage usage"
+      subtitle="Packed bit array storage"
       icon={CreditCard}
       color="blue"
     />
+
+    {/* Benchmark memory reduction */}
+
+    <StatCard
+      title="Memory Reduction"
+      value={
+        memoryReduction != null
+          ? `${memoryReduction.toFixed(2)}%`
+          : '—'
+      }
+      subtitle={stats ? `${stats.expectedCapacity.toLocaleString('en-IN')} entries · ${stats.targetFalsePositiveRate}% FPR benchmark` : 'Benchmark comparison'}
+      icon={BarChart3}
+      color="green"
+    />
+
+    {/* JSON database records */}
+
+    <StatCard
+      title="Persisted Records"
+      value={
+        stats?.persistedRecords
+          ?.toLocaleString('en-IN') ?? '—'
+      }
+      subtitle="Saved JSON database records"
+      icon={Database}
+      color="blue"
+    />
+
   </div>
 
-  <div className="note-box" style={{ marginTop: '18px' }}>
-    The target false-positive rate is the configured probability,
-    not the measured rate. False positives are counted when transactions
-    are processed, not during check-only tests in the Detection Lab.
+  {stats?.capacityExceeded ? (
+    <div className="note-box" style={{ marginTop: '18px', borderColor: '#f59e0b', color: '#fbbf24' }}>
+      <strong>Capacity Warning: </strong>
+      The Bloom Filter contains {(stats.totalUniqueTransactions - stats.expectedCapacity).toLocaleString('en-IN')} entries above its designed capacity.
+      <button className="text-btn" onClick={() => setPage('Benchmark')} style={{ marginLeft: '8px' }}>Increase Capacity</button>
+    </div>
+  ) : stats ? (
+    <div className="note-box" style={{ marginTop: '18px', borderColor: '#34d399', color: '#34d399' }}>
+      <strong>Within designed capacity. </strong>
+      {stats.remainingCapacity?.toLocaleString('en-IN')} additional unique transactions can be accommodated.
+    </div>
+  ) : null}
+
+  <div
+    className="note-box"
+    style={{ marginTop: '18px' }}
+  >
+
+    The target false-positive rate is the configured
+    probability, not the measured rate. Memory
+    reduction represents estimated standalone data
+    structure memory savings from the benchmark.
+
   </div>
+
 </section>
+
 
       <div className="content-grid">
         <section className="panel chart-panel">
@@ -223,7 +352,7 @@ function Dashboard({ stats, history, error, loadData, setPage, money }) {
           </div>
           <div className="system-item">
             <span>Bloom Filter memory</span>
-            <strong>{stats ? `${(stats.bloomFilterMemoryBytes / 1024).toFixed(2)} KB` : '—'}</strong>
+            <strong>{stats ? `${(stats.bloomFilterMemoryBytes / 1024).toFixed(2)} KiB` : '—'}</strong>
           </div>
           <div className="system-item">
             <span>Target false-positive rate</span>
@@ -477,6 +606,14 @@ function Algorithms({ algorithms }) {
             <strong>{bloom?.spaceComplexity || '—'}</strong>
           </div>
           <div className="system-item">
+            <span>Expected capacity</span>
+            <strong>{bloom?.expectedItems?.toLocaleString('en-IN') ?? '—'}</strong>
+          </div>
+          <div className="system-item">
+            <span>Target false-positive rate</span>
+            <strong>{bloom?.targetFalsePositiveRate != null ? `${bloom.targetFalsePositiveRate * 100}%` : '—'}</strong>
+          </div>
+          <div className="system-item">
             <span>Bit array size</span>
             <strong>{bloom?.bitArraySize?.toLocaleString() ?? '—'}</strong>
           </div>
@@ -486,7 +623,7 @@ function Algorithms({ algorithms }) {
           </div>
           <div className="system-item">
             <span>Memory usage</span>
-            <strong>{bloom ? `${(bloom.memoryBytes / 1024).toFixed(2)} KB` : '—'}</strong>
+            <strong>{bloom ? `${(bloom.memoryBytes / 1024).toFixed(2)} KiB` : '—'}</strong>
           </div>
         </section>
 
@@ -612,11 +749,21 @@ function Algorithms({ algorithms }) {
 
 }
 
-function Benchmark() {
+function Benchmark({ stats, loadData }) {
   const [benchmark, setBenchmark] = useState(null)
-  const [selectedSize, setSelectedSize] = useState('10000')
+  const selectedSize = String(
+    stats?.expectedCapacity ?? 50000
+  )
+
+  const selectedFPR = String(
+    stats?.targetFalsePositiveRate ?? 1
+  )
+
+  const [updatingConfig, setUpdatingConfig] =
+    useState(false)
   const [loadingBenchmark, setLoadingBenchmark] = useState(true)
   const [benchmarkError, setBenchmarkError] = useState('')
+  const [configError, setConfigError] = useState('')
 
   const loadBenchmark = useCallback(async () => {
     setLoadingBenchmark(true)
@@ -631,12 +778,6 @@ function Benchmark() {
       }
 
       setBenchmark(json.data)
-      setSelectedSize(current => {
-        const exists = json.data.results.some(
-          item => String(item.datasetSize) === current
-        )
-        return exists ? current : String(json.data.results[0].datasetSize)
-      })
     } catch (err) {
       setBenchmarkError(
         err.message || 'Could not connect to the benchmark endpoint.'
@@ -650,9 +791,31 @@ function Benchmark() {
     loadBenchmark()
   }, [loadBenchmark])
 
+  async function updateFilterConfiguration(capacity, fprPercent) {
+    setUpdatingConfig(true)
+    setConfigError('')
+    try {
+      const response = await fetch(`${API}/api/config/filter`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ capacity: Number(capacity), falsePositiveRate: Number(fprPercent) / 100 })
+      })
+      const result = await response.json()
+      if (!response.ok || !result.success) {
+        throw new Error(result.message || 'Configuration update failed')
+      }
+      await loadData()
+    } catch (error) {
+      setConfigError(error.message || 'Unable to update filter configuration.')
+    } finally {
+      setUpdatingConfig(false)
+    }
+  }
+
   const selectedResult = benchmark?.results?.find(
-    item => String(item.datasetSize) === selectedSize
-  ) || benchmark?.results?.[0]
+    item => String(item.datasetSize) === selectedSize &&
+      Math.abs(Number(item.targetFalsePositiveRate) - Number(selectedFPR)) < 0.000001
+  )
 
   const bloom = selectedResult?.bloomFilter
   const hash = selectedResult?.hashSet
@@ -688,58 +851,66 @@ function Benchmark() {
       </div>
 
       {benchmarkError && <div className="error-banner">{benchmarkError}</div>}
+      {configError && <div className="error-banner">{configError}</div>}
+
+      <section className="panel algorithm-card">
+        <div className="panel-heading">
+          <div>
+            <p className="eyebrow">FILTER CONFIGURATION</p>
+            <h3>Bloom Filter Configuration</h3>
+            <p className="muted">Configure capacity and target false-positive rate. Changes are applied across all pages.</p>
+          </div>
+          <BarChart3 size={23} />
+        </div>
+        <div className="filter-config-grid">
+          <div className="config-field">
+            <label htmlFor="filterCapacity">Expected Transaction Capacity</label>
+            <select id="filterCapacity" className="config-select" value={selectedSize}
+              disabled={updatingConfig || !stats}
+              onChange={event => updateFilterConfiguration(event.target.value, selectedFPR)}>
+              <option value="10000">10,000 transactions</option>
+              <option value="50000">50,000 transactions</option>
+              <option value="100000">100,000 transactions</option>
+            </select>
+          </div>
+          <div className="config-field">
+            <label htmlFor="filterFPR">Target False Positive Rate</label>
+            <select id="filterFPR" className="config-select" value={selectedFPR}
+              disabled={updatingConfig || !stats}
+              onChange={event => updateFilterConfiguration(selectedSize, event.target.value)}>
+              <option value="10">10%</option>
+              <option value="5">5%</option>
+              <option value="1">1%</option>
+              <option value="0.1">0.1%</option>
+              <option value="0.01">0.01%</option>
+            </select>
+          </div>
+        </div>
+        {updatingConfig && <p className="muted">Rebuilding Bloom Filter and updating metrics...</p>}
+        <div className="system-item"><span>Current hash count</span><strong>{stats?.hashCount ?? '—'}</strong></div>
+        <div className="system-item"><span>Current bit array size</span><strong>{stats?.bitArraySize != null ? `${stats.bitArraySize.toLocaleString('en-IN')} bits` : '—'}</strong></div>
+        <div className="system-item"><span>Current filter memory</span><strong>{stats?.bloomFilterMemoryBytes != null ? `${(stats.bloomFilterMemoryBytes / 1024).toFixed(2)} KiB` : '—'}</strong></div>
+        {stats?.capacityExceeded && <div className="note-box" style={{ marginTop: '16px', borderColor: '#f59e0b', color: '#fbbf24' }}><strong>Capacity Warning: </strong>Current unique transactions exceed the configured capacity. Select a larger capacity.</div>}
+      </section>
 
       {loadingBenchmark && !benchmark ? (
-        <div className="loading-state">
-          <RefreshCw className="spin" /> Loading benchmark results...
-        </div>
+        <div className="loading-state"><RefreshCw className="spin" /> Loading benchmark results...</div>
       ) : selectedResult ? (
         <>
-          <section className="panel algorithm-card">
-            <div className="panel-heading">
-              <div>
-                <p className="eyebrow">DATASET CONFIGURATION</p>
-                <h3>Select dataset size</h3>
-                <p className="muted">
-                  Choose the number of transaction IDs used in the benchmark.
-                </p>
-              </div>
-              <BarChart3 size={23} />
-            </div>
-            <select
-              value={selectedSize}
-              onChange={event => setSelectedSize(event.target.value)}
-              aria-label="Benchmark dataset size"
-              style={{
-                width: '100%', maxWidth: '320px', padding: '13px 14px',
-                color: '#f3f4f8', background: '#101522',
-                border: '1px solid #30364a', borderRadius: '10px',
-                fontSize: '15px'
-              }}
-            >
-              {benchmark.results.map(item => (
-                <option key={item.datasetSize} value={String(item.datasetSize)}>
-                  {item.datasetSize.toLocaleString('en-IN')} transactions
-                </option>
-              ))}
-            </select>
-            <p className="muted" style={{ marginTop: '12px' }}>
-              Each benchmark uses {selectedResult.bloomFilter.testSize?.toLocaleString('en-IN') || '—'} test lookups.
-              Target false-positive rate: {selectedResult.targetFalsePositiveRate}%.
-            </p>
-          </section>
-
+          <p className="muted" style={{ marginTop: '20px' }}>
+            Benchmark dataset: {selectedResult.datasetSize.toLocaleString('en-IN')} transactions. Target FPR: {selectedResult.targetFalsePositiveRate}%. Test lookups: {selectedResult.bloomFilter.testSize?.toLocaleString('en-IN') ?? '—'}.
+          </p>
           <div className="stats-grid" style={{ marginTop: '20px' }}>
             <StatCard
               title="Bloom Filter Memory"
-              value={`${formatNumber(bloom.memoryKB)} KB`}
+              value={`${formatNumber(bloom.memoryKB)} KiB`}
               subtitle="Probabilistic structure"
               icon={Zap}
               color="purple"
             />
             <StatCard
               title="Hash Set Memory"
-              value={`${formatNumber(hash.memoryKB)} KB`}
+              value={`${formatNumber(hash.memoryKB)} KiB`}
               subtitle="Exact membership structure"
               icon={Database}
               color="green"
@@ -765,7 +936,7 @@ function Benchmark() {
               <div className="panel-heading">
                 <div>
                   <h3>Memory usage comparison</h3>
-                  <p className="muted">Measured memory in KB · lower is more memory-efficient</p>
+                  <p className="muted">Measured memory in KiB · lower is more memory-efficient</p>
                 </div>
                 <Database size={21} />
               </div>
@@ -777,9 +948,9 @@ function Benchmark() {
                     <YAxis stroke="#7d8499" />
                     <Tooltip
                       contentStyle={{ background: '#171c2b', border: '1px solid #30364a', borderRadius: 10 }}
-                      formatter={value => [`${formatNumber(value)} KB`, 'Memory']}
+                      formatter={value => [`${formatNumber(value)} KiB`, 'Memory']}
                     />
-                    <Bar dataKey="memory" name="Memory (KB)" fill="#9485ff" radius={[6, 6, 0, 0]} />
+                    <Bar dataKey="memory" name="Memory (KiB)" fill="#9485ff" radius={[6, 6, 0, 0]} />
                   </BarChart>
                 </ResponsiveContainer>
               </div>
@@ -898,7 +1069,12 @@ function Benchmark() {
             </div>
           </section>
         </>
-      ) : null}
+      ) : (
+        <div className="note-box" style={{ marginTop: '20px' }}>
+          <strong>Benchmark results unavailable</strong>
+          <p className="muted">No matching results for this capacity and target FPR. Run npm run benchmark in the backend directory, then refresh benchmark.</p>
+        </div>
+      )}
     </>
   )
 }
@@ -1068,7 +1244,7 @@ function App() {
       />
     ),
     Algorithms: <Algorithms algorithms={algorithms} />,
-    Benchmark: <Benchmark />,
+    Benchmark: <Benchmark stats={stats} loadData={loadData} />,
     History: <History history={history} loadData={loadData} money={money} />
   }
 
@@ -1121,11 +1297,9 @@ function App() {
           </button>
           <div className="breadcrumb">Workspace <span>/</span> <strong>{page}</strong></div>
           <div className="topbar-right">
-            <span className="environment"><span /> LOCAL ENVIRONMENT</span>
-            <button className="icon-btn" title="Refresh data" onClick={loadData}>
-              <Bell size={18} />
-            </button>
-            <div className="avatar">PG</div>
+            <span className="environment">
+              <span /> LOCAL ENVIRONMENT
+            </span>
           </div>
         </header>
 
