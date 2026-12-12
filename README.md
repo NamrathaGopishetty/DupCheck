@@ -26,10 +26,6 @@ It compares a Bloom Filter against a traditional Hash Set in terms of memory con
 - React.js
 - JSON
 
-## Project Status
-
-Milestone 1: Core algorithm implementation in progress.
-
 ## Disclaimer
 
 PayGuard is an educational payment-processing simulation and does not process real financial transactions.
