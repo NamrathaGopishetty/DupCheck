@@ -240,12 +240,16 @@ http://localhost:5173/
 ---
 
 ## 9. Application Screenshots
-![alt text](<WhatsApp Image 2026-12-12 at 5.50.09 PM-3.jpeg>)
+## Screenshots
 
-![alt text](<WhatsApp Image 2026-12-12 at 5.50.50 PM-2.jpeg>)
+### PayGuard Dashboard
+![PayGuard Dashboard](screenshots/screenshot-1.jpeg)
 
-![alt text](<WhatsApp Image 2026-12-12 at 7.21.58 PM-2.jpeg>)
+### Algorithm Comparison
+![Algorithm Comparison](screenshots/screenshot-2.jpeg)
 
+### Transaction Detection
+![Transaction Detection](screenshots/screenshot-3.jpeg)
 ## 10. Conclusion
 
 PayGuard demonstrates how different data structures can be used for duplicate transaction detection.
