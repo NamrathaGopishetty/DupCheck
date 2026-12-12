@@ -212,7 +212,7 @@ function Dashboard({ stats, history, error, loadData, setPage, money }) {
     />
 
     <StatCard title="Estimated Current FPR"
-      value={stats?.estimatedFalsePositiveRate != null ? `${stats.estimatedFalsePositiveRate.toPrecision(3)}%` : '—'}
+      value={stats?.estimatedFalsePositiveRate != null ? `${stats.estimatedFalsePositiveRate.toFixed(6)}%` : '—'}
       subtitle="Theoretical probability at current load" icon={Activity} color="purple" />
     <StatCard title="Hash Count" value={stats?.hashCount ?? '—'}
       subtitle="Hash positions per transaction" icon={Zap} color="orange" />

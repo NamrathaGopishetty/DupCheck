@@ -63,8 +63,56 @@
       },
       "isFalsePositive": false,
       "timestamp": "2026-12-11T13:32:26.417Z"
+    },
+    {
+      "transactionId": "TXN010001",
+      "amount": 500,
+      "status": "ACCEPTED",
+      "message": "Transaction accepted successfully",
+      "bloomFilter": {
+        "exists": false,
+        "result": "Definitely not present"
+      },
+      "hashSet": {
+        "exists": false,
+        "result": "Definitely not present"
+      },
+      "isFalsePositive": false,
+      "timestamp": "2026-12-12T12:20:27.373Z"
+    },
+    {
+      "transactionId": "TXN008885",
+      "amount": 500,
+      "status": "DUPLICATE",
+      "message": "Transaction already processed",
+      "bloomFilter": {
+        "exists": true,
+        "result": "Possibly present"
+      },
+      "hashSet": {
+        "exists": true,
+        "result": "Definitely present"
+      },
+      "isFalsePositive": false,
+      "timestamp": "2026-12-12T12:26:28.223Z"
+    },
+    {
+      "transactionId": "TXN36842931",
+      "amount": 500,
+      "status": "ACCEPTED",
+      "message": "Transaction accepted successfully",
+      "bloomFilter": {
+        "exists": false,
+        "result": "Definitely not present"
+      },
+      "hashSet": {
+        "exists": false,
+        "result": "Definitely not present"
+      },
+      "isFalsePositive": false,
+      "timestamp": "2026-12-12T13:15:37.595Z"
     }
   ],
-  "expectedCapacity": 50000,
+  "expectedCapacity": 10000,
   "falsePositiveRate": 0.01
 }
