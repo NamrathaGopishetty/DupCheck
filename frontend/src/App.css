@@ -911,3 +911,20 @@ tbody tr:hover {
 .stat-value {
   overflow-wrap: anywhere;
 }
+.interactive-test-form {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 12px;
+}
+
+.interactive-test-form .primary-btn {
+  width: 100%;
+  margin-top: 0;
+}
+
+@media (max-width: 600px) {
+  .interactive-test-form {
+    grid-template-columns: 1fr;
+  }
+}
