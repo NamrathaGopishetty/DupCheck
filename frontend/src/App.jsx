@@ -672,30 +672,31 @@ function Algorithms({ algorithms }) {
             onChange={(e) => setTestId(e.target.value.toUpperCase())}
             placeholder="e.g. TXN987654321"
           />
-          <button className="primary-btn" type="submit" disabled={checking}>
-            {checking ? 'Checking...' : <><Search size={17} /> Run duplicate check</>}
-          </button>
-        </form>
+          <div className="interactive-test-form">
+  <button className="primary-btn" type="submit" disabled={checking}>
+    {checking ? 'Checking...' : <><Search size={17} /> Run duplicate check</>}
+  </button>
 
-        <button
-          className="primary-btn"
-          type="button"
-          onClick={findFalsePositive}
-          disabled={checking}
-          style={{ marginTop: '12px' }}
-        >
-          {checking ? `Searching... ${searchCount} checked` : 'Find False Positive'}
-        </button>
+  <button
+    className="primary-btn"
+    type="button"
+    onClick={findFalsePositive}
+    disabled={checking}
+  >
+    {checking ? `Searching... ${searchCount} checked` : 'Find False Positive'}
+  </button>
+</div>
+</form>
 
-        {checking && (
-          <p className="muted">
-            Testing new IDs against the existing backend. Please wait...
-          </p>
-        )}
+{checking && (
+  <p className="muted">
+    Testing new IDs against the existing backend. Please wait...
+  </p>
+)}
 
-        {checkError && (
-          <div className="error-banner">{checkError}</div>
-        )}
+{checkError && (
+  <div className="error-banner">{checkError}</div>
+)}
 
         {checkResult && (
           <div className="result-details">
