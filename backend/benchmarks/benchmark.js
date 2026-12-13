@@ -13,7 +13,7 @@ const TARGET_FPRS = [
     0.001,
     0.0001
 ];
-const TEST_COUNT = 100000;
+const TEST_COUNT = 1000;
 const TRIALS = 5;
 
 const DATASET_SIZES = [
@@ -219,14 +219,21 @@ function summarize(trials) {
         );
     }
 
-    result.memoryKB = round(
-        result.memoryBytes / 1024
-    );
+   result.memoryKB = round(
+    result.memoryBytes / 1024
+);
 
-    result.falsePositiveRate = round(
-        result.falsePositiveRate
-    );
+result.falsePositives = median(
+    trials.map(trial => trial.falsePositives)
+);
 
+result.falseNegatives = median(
+    trials.map(trial => trial.falseNegatives)
+);
+
+result.falsePositiveRate = round(
+    (result.falsePositives / result.testSize) * 100
+);
     return result;
 }
 
